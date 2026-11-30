@@ -40,7 +40,7 @@ export function interpretarResposta(json) {
 // periodo: '5d' no dia a dia, '5y' na primeira carga.
 export async function buscarHistorico(ticker, { periodo = '5d', fetch = globalThis.fetch } = {}) {
   const url = `${BASE}${encodeURIComponent(ticker)}.SA?range=${periodo}&interval=1d&events=div`;
-  const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (radar-teto)' } });
+  const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (radar-investimentos)' } });
   if (!resp.ok) throw new Error(`Yahoo respondeu ${resp.status} para ${ticker}`);
   return interpretarResposta(await resp.json());
 }

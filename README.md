@@ -1,6 +1,6 @@
-# Radar Teto
+# Radar Investimentos
 
-Criei o Radar Teto para acompanhar minha carteira de ações sem depender de vídeos e sites para saber o preço teto de cada papel.
+Criei o Radar Investimentos para acompanhar minha carteira de ações sem depender de vídeos e sites para saber o preço teto de cada papel.
 
 Todo dia, depois do fechamento da B3, ele busca os preços e os proventos das ações que eu acompanho, calcula o preço teto (Bazin e Graham) e mostra quais papéis estão com bom preço, perto do teto ou acima dele.
 
