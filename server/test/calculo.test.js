@@ -39,3 +39,18 @@ test('sinal: faixas de bom preço, perto e acima do teto', () => {
   assert.equal(classificar(10, null).sinal, 'sem_teto');
   assert.equal(classificar(18, 20).margem, 0.1);
 });
+
+test('Bazin: ano com dividendo extraordinário usa o menor teto', () => {
+  // 4 anos pagando 1,00 e um ano pagando 10,00 → 5 anos daria 46,67; usa o menor
+  const proventos = [...anual(2022, 2022, 10), ...anual(2023, 2026, 1)];
+  const r = calcularTetoBazin({ proventos, dataReferencia: '2026-11-27', inicioHistorico: '2015-01-02' });
+  assert.equal(r.ressalva, 'ano_extraordinario');
+  assert.ok(r.tetos.cincoAnos > 40);
+  assert.ok(Math.abs(r.teto - 16.67) < 0.1, `teto ${r.teto}`);
+});
+
+test('Bazin: pagamentos regulares não geram ressalva', () => {
+  const r = calcularTetoBazin({ proventos: anual(2022, 2026, 1.2), dataReferencia: '2026-11-27', inicioHistorico: '2015-01-02' });
+  assert.equal(r.ressalva, null);
+  assert.equal(r.teto, r.tetos.cincoAnos);
+});

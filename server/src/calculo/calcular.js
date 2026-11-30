@@ -25,7 +25,7 @@ export async function calcularTetos(banco, { dyAlvo = PADRAO_BAZIN.dyAlvo, anos 
     );
     const bazin = calcularTetoBazin({ proventos, dataReferencia: ativo.data, inicioHistorico: ativo.inicio, anos, dyAlvo });
     const { sinal, margem } = classificar(ativo.preco, bazin.teto, margemSeguranca);
-    const detalhes = { dyAlvo, anos, margemSeguranca, mediaAnual: bazin.mediaAnual, proventos: bazin.quantidade, anosConsiderados: bazin.anosConsiderados };
+    const detalhes = { dyAlvo, anos, margemSeguranca, ressalva: bazin.ressalva, tetos: bazin.tetos, mediaAnual: bazin.mediaAnual, proventos: bazin.quantidade, anosConsiderados: bazin.anosConsiderados };
 
     await banco.consulta(
       `INSERT INTO tetos (ativo_id, data_referencia, metodo, preco, teto, margem, sinal, detalhes)
@@ -35,7 +35,7 @@ export async function calcularTetos(banco, { dyAlvo = PADRAO_BAZIN.dyAlvo, anos 
          sinal = EXCLUDED.sinal, detalhes = EXCLUDED.detalhes, calculado_em = now()`,
       [ativo.id, ativo.data, ativo.preco, bazin.teto, margem, sinal, JSON.stringify(detalhes)],
     );
-    resultados.push({ ticker: ativo.ticker, setor: ativo.setor, data: ativo.data, preco: ativo.preco, teto: bazin.teto, margem, sinal, mediaAnual: bazin.mediaAnual });
+    resultados.push({ ticker: ativo.ticker, setor: ativo.setor, data: ativo.data, preco: ativo.preco, teto: bazin.teto, margem, sinal, ressalva: bazin.ressalva, tetos: bazin.tetos });
   }
   return resultados;
 }
@@ -48,7 +48,7 @@ export function imprimirTetos(resultados) {
   console.log(`Preço teto Bazin — fechamento de ${resultados[0].data}`);
   for (const r of resultados) {
     const margem = r.margem == null ? '' : `${r.margem >= 0 ? '+' : ''}${Math.round(r.margem * 100)}%`;
-    console.log(`  ${r.ticker.padEnd(6)} ${r.setor.padEnd(12)} preço ${real(r.preco).padStart(7)}  teto ${real(r.teto).padStart(7)}  ${margem.padStart(5)}  ${ROTULO[r.sinal]}`);
+    console.log(`  ${r.ticker.padEnd(6)} ${r.setor.padEnd(12)} preço ${real(r.preco).padStart(7)}  teto ${real(r.teto).padStart(7)}  ${margem.padStart(5)}  ${ROTULO[r.sinal]}${r.ressalva && r.teto !== r.tetos.cincoAnos ? `  (ano fora da curva; 5 anos daria ${real(r.tetos.cincoAnos)})` : ''}`);
   }
 }
 
