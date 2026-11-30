@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { abrirBanco } from '../banco/conexao.js';
 import { migrar } from '../banco/migrar.js';
 import { buscarHistorico } from '../fontes/yahoo.js';
+import { lerCarteira, sincronizarCarteira } from '../carteira/sincronizar.js';
 
 async function gravarPrecos(banco, ativoId, precos) {
   for (const p of precos) {
@@ -67,6 +68,10 @@ export async function coletar(banco, { buscar = buscarHistorico, log = console.l
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const banco = await abrirBanco();
   await migrar(banco);
+  const { arquivo, ativos } = await lerCarteira();
+  await sincronizarCarteira(banco, ativos);
+  console.log(`Carteira: ${ativos.length} papéis (${arquivo.endsWith('exemplo.json') ? 'exemplo' : 'carteira.json'})
+`);
   const { status, ok, falhas } = await coletar(banco);
   console.log(`\nColeta ${status}: ${ok.length} papéis ok, ${falhas.length} com falha.`);
   await banco.fechar();

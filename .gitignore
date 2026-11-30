@@ -6,3 +6,4 @@ server/.dados/
 .docs-locais/
 *.log
 .DS_Store
+server/carteira.json

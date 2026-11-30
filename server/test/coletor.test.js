@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { abrirBanco } from '../src/banco/conexao.js';
 import { migrar } from '../src/banco/migrar.js';
 import { coletar } from '../src/coletor/coletar.js';
+import { sincronizarCarteira } from '../src/carteira/sincronizar.js';
+
+const carteiraTeste = Array.from({ length: 14 }, (_, i) => ({ ticker: i === 13 ? 'FALHA3' : `TEST${i}`, setor: 'Teste' }));
 
 const silencioso = () => {};
 
@@ -20,6 +23,7 @@ function buscaFalsa(ticker, { periodo }) {
 test('coleta grava preços e proventos, registra falhas e não duplica', async () => {
   const banco = await abrirBanco({ url: '', emMemoria: true });
   await migrar(banco);
+  await sincronizarCarteira(banco, carteiraTeste);
 
   const r1 = await coletar(banco, { buscar: buscaFalsa, log: silencioso });
   assert.equal(r1.status, 'parcial');
@@ -40,7 +44,7 @@ test('coleta grava preços e proventos, registra falhas e não duplica', async (
 
 test('migração roda duas vezes sem erro', async () => {
   const banco = await abrirBanco({ url: '', emMemoria: true });
-  assert.equal((await migrar(banco)).length, 2);
+  assert.equal((await migrar(banco)).length, 1);
   assert.equal((await migrar(banco)).length, 0);
   await banco.fechar();
 });

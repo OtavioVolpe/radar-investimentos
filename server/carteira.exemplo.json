@@ -1,0 +1,8 @@
+{
+  "_comentario": "Exemplo. Copie para carteira.json (fica fora do Git) e coloque os seus papéis.",
+  "ativos": [
+    { "ticker": "WEGE3", "setor": "Indústria" },
+    { "ticker": "TAEE11", "setor": "Elétricas" },
+    { "ticker": "ABEV3", "setor": "Consumo" }
+  ]
+}

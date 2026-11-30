@@ -7,6 +7,7 @@ Todo dia, depois do fechamento da B3, ele busca os preços e os proventos das a�
 ## O que já faz
 - Coleta o fechamento diário e o histórico de 5 anos de preços e proventos de cada papel.
 - Guarda tudo num banco PostgreSQL, sem duplicar nada se rodar mais de uma vez.
+- A lista de papéis que eu acompanho fica num arquivo local, fora do repositório. Aqui tem só um exemplo (`server/carteira.exemplo.json`).
 
 ## O que vem por aí
 - Cálculo do preço teto (Bazin e Graham) e da margem de segurança.
