@@ -5,6 +5,7 @@ import { abrirBanco } from '../banco/conexao.js';
 import { migrar } from '../banco/migrar.js';
 import { buscarHistorico } from '../fontes/yahoo.js';
 import { lerCarteira, sincronizarCarteira } from '../carteira/sincronizar.js';
+import { calcularTetos, imprimirTetos } from '../calculo/calcular.js';
 
 async function gravarPrecos(banco, ativoId, precos) {
   for (const p of precos) {
@@ -70,10 +71,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await migrar(banco);
   const { arquivo, ativos } = await lerCarteira();
   await sincronizarCarteira(banco, ativos);
-  console.log(`Carteira: ${ativos.length} papéis (${arquivo.endsWith('exemplo.json') ? 'exemplo' : 'carteira.json'})
-`);
+  console.log(`Carteira: ${ativos.length} papéis (${arquivo.endsWith('exemplo.json') ? 'exemplo' : 'carteira.json'})\n`);
   const { status, ok, falhas } = await coletar(banco);
-  console.log(`\nColeta ${status}: ${ok.length} papéis ok, ${falhas.length} com falha.`);
+  console.log(`\nColeta ${status}: ${ok.length} papéis ok, ${falhas.length} com falha.\n`);
+  imprimirTetos(await calcularTetos(banco));
   await banco.fechar();
   if (status === 'falhou') process.exitCode = 1;
 }

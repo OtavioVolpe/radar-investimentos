@@ -6,7 +6,8 @@
   "scripts": {
     "db:migrar": "node --env-file-if-exists=.env src/banco/migrar.js",
     "coletar": "node --env-file-if-exists=.env src/coletor/coletar.js",
-    "test": "node --test --test-isolation=none test/*.test.js"
+    "test": "node --test --test-isolation=none test/*.test.js",
+    "calcular": "node --env-file-if-exists=.env src/calculo/calcular.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
