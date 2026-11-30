@@ -1,0 +1,15 @@
+{
+  "name": "@radar-teto/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:migrar": "node --env-file-if-exists=.env src/banco/migrar.js",
+    "coletar": "node --env-file-if-exists=.env src/coletor/coletar.js",
+    "test": "node --test --test-isolation=none test/*.test.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "pg": "^8.23.1"
+  }
+}

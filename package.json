@@ -1,0 +1,17 @@
+{
+  "name": "radar-teto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "db:migrar": "npm run db:migrar -w server",
+    "coletar": "npm run coletar -w server",
+    "test": "npm test -w server"
+  }
+}
