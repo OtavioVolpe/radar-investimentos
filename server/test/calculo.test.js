@@ -54,3 +54,16 @@ test('Bazin: pagamentos regulares não geram ressalva', () => {
   assert.equal(r.ressalva, null);
   assert.equal(r.teto, r.tetos.cincoAnos);
 });
+
+import { calcularTetoGraham } from '../src/calculo/graham.js';
+
+test('Graham: raiz de 22,5 × LPA × VPA', () => {
+  // LPA 2 e VPA 10 → √450 = 21,21
+  assert.equal(calcularTetoGraham({ lpa: 2, vpa: 10 }).teto, 21.2132);
+});
+
+test('Graham: prejuízo ou patrimônio negativo não tem teto', () => {
+  assert.equal(calcularTetoGraham({ lpa: -0.5, vpa: 10 }).teto, null);
+  assert.equal(calcularTetoGraham({ lpa: 1, vpa: -3 }).teto, null);
+  assert.equal(calcularTetoGraham({ lpa: null, vpa: 3 }).teto, null);
+});
