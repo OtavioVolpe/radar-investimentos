@@ -44,7 +44,7 @@ test('coleta grava preços e proventos, registra falhas e não duplica', async (
 
 test('migração roda duas vezes sem erro', async () => {
   const banco = await abrirBanco({ url: '', emMemoria: true });
-  assert.equal((await migrar(banco)).length, 2);
+  assert.equal((await migrar(banco)).length, 3);
   assert.equal((await migrar(banco)).length, 0);
   await banco.fechar();
 });

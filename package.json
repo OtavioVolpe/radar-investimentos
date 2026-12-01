@@ -12,6 +12,7 @@
   "scripts": {
     "db:migrar": "npm run db:migrar -w server",
     "coletar": "npm run coletar -w server",
+    "fundamentos": "npm run fundamentos -w server",
     "calcular": "npm run calcular -w server",
     "test": "npm test -w server"
   }
