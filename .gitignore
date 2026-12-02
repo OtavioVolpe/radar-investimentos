@@ -7,3 +7,4 @@ server/.dados/
 *.log
 .DS_Store
 server/carteira.json
+client/dist/

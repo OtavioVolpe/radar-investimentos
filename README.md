@@ -9,9 +9,10 @@ Todo dia, depois do fechamento da B3, ele busca os preços e os proventos das a�
 - Guarda tudo num banco PostgreSQL, sem duplicar nada se rodar mais de uma vez.
 - A lista de papéis que eu acompanho fica num arquivo local, fora do repositório. Aqui tem só um exemplo (`server/carteira.exemplo.json`).
 
+- Calcula o preço teto pelo método Bazin (média de 5 anos de proventos, com ressalva para anos com dividendo extraordinário) e pelo método Graham (LPA e VPA tirados dos balanços oficiais da CVM).
+- Mostra tudo num painel: um cartão por papel com uma régua de "barato" a "caro" para cada método, ou uma tabela para comparar.
+
 ## O que vem por aí
-- Cálculo do preço teto (Bazin e Graham) e da margem de segurança.
-- Painel com um cartão por papel e uma régua de "barato" a "caro".
 - Avisos no Telegram: resumo do fechamento, data-com, proventos pagos e balanços novos.
 
 ## Aviso
