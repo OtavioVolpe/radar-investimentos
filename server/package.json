@@ -8,10 +8,13 @@
     "coletar": "node --env-file-if-exists=.env src/coletor/coletar.js",
     "test": "node --test --test-isolation=none test/*.test.js",
     "calcular": "node --env-file-if-exists=.env src/calculo/calcular.js",
-    "fundamentos": "node --env-file-if-exists=.env src/coletor/fundamentos.js"
+    "fundamentos": "node --env-file-if-exists=.env src/coletor/fundamentos.js",
+    "dev": "node --env-file-if-exists=.env --watch src/api/servidor.js",
+    "start": "node --env-file-if-exists=.env src/api/servidor.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "express": "^5.3.0",
     "fflate": "^0.8.3",
     "pg": "^8.23.1"
   }
