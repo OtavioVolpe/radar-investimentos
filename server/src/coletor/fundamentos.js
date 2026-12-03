@@ -1,8 +1,7 @@
 // Coletor de fundamentos: liga cada papel ao CNPJ, lê os balanços da CVM
 // e grava lucro dos últimos 12 meses, patrimônio, ações, LPA e VPA.
 import { fileURLToPath } from 'node:url';
-import { abrirBanco } from '../banco/conexao.js';
-import { migrar } from '../banco/migrar.js';
+import { prepararBanco } from '../carteira/sincronizar.js';
 import { mapearTickers, buscarDocumentos } from '../fontes/cvm.js';
 import { calcularFundamentos } from '../fundamentos/interpretar.js';
 
@@ -46,8 +45,7 @@ export async function coletarFundamentos(banco, { log = console.log, fontes = { 
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const banco = await abrirBanco();
-  await migrar(banco);
+  const banco = await prepararBanco();
   console.log('Lendo balanços na CVM (a primeira vez baixa ~100 MB)...');
   await coletarFundamentos(banco);
   await banco.fechar();

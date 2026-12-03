@@ -1,10 +1,8 @@
 // Coletor: busca preços e proventos de cada papel acompanhado e grava no banco.
 // Pode rodar várias vezes no mesmo dia sem duplicar nada.
 import { fileURLToPath } from 'node:url';
-import { abrirBanco } from '../banco/conexao.js';
-import { migrar } from '../banco/migrar.js';
 import { buscarHistorico } from '../fontes/yahoo.js';
-import { lerCarteira, sincronizarCarteira } from '../carteira/sincronizar.js';
+import { prepararBanco } from '../carteira/sincronizar.js';
 import { calcularTetos, imprimirTetos } from '../calculo/calcular.js';
 
 async function gravarPrecos(banco, ativoId, precos) {
@@ -67,13 +65,11 @@ export async function coletar(banco, { buscar = buscarHistorico, log = console.l
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const banco = await abrirBanco();
-  await migrar(banco);
-  const { arquivo, ativos } = await lerCarteira();
-  await sincronizarCarteira(banco, ativos);
-  console.log(`Carteira: ${ativos.length} papéis (${arquivo.endsWith('exemplo.json') ? 'exemplo' : 'carteira.json'})\n`);
+  const banco = await prepararBanco();
   const { status, ok, falhas } = await coletar(banco);
-  console.log(`\nColeta ${status}: ${ok.length} papéis ok, ${falhas.length} com falha.\n`);
+  console.log(`
+Coleta ${status}: ${ok.length} papéis ok, ${falhas.length} com falha.
+`);
   imprimirTetos(await calcularTetos(banco));
   await banco.fechar();
   if (status === 'falhou') process.exitCode = 1;

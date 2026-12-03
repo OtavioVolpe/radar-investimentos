@@ -22,3 +22,10 @@ test('papel que sai da lista para de ser acompanhado, mas continua no banco', as
   ]);
   await banco.fechar();
 });
+
+test('a carteira pode vir da variável CARTEIRA_JSON', async () => {
+  const ambiente = { CARTEIRA_JSON: JSON.stringify({ ativos: [{ ticker: 'xpto3', setor: 'Teste' }] }) };
+  const { arquivo, ativos } = await lerCarteira(undefined, { ambiente });
+  assert.equal(arquivo, 'variável CARTEIRA_JSON');
+  assert.deepEqual(ativos, [{ ticker: 'XPTO3', setor: 'Teste' }]);
+});

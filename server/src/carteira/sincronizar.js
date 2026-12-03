@@ -1,5 +1,6 @@
 // Lê a lista de papéis e deixa a tabela `ativos` igual a ela.
-// server/carteira.json é pessoal e fica fora do Git; sem ele, usa o exemplo.
+// Ordem de leitura: variável CARTEIRA_JSON (usada no servidor e no GitHub Actions,
+// guardada como segredo) → server/carteira.json (local, fora do Git) → exemplo.
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -7,9 +8,17 @@ import { fileURLToPath } from 'node:url';
 const arquivoPessoal = fileURLToPath(new URL('../../carteira.json', import.meta.url));
 const arquivoExemplo = fileURLToPath(new URL('../../carteira.exemplo.json', import.meta.url));
 
-export async function lerCarteira(caminho) {
-  const arquivo = caminho ?? (existsSync(arquivoPessoal) ? arquivoPessoal : arquivoExemplo);
-  const { ativos } = JSON.parse(await readFile(arquivo, 'utf8'));
+export async function lerCarteira(caminho, { ambiente = process.env } = {}) {
+  let arquivo;
+  let conteudo;
+  if (!caminho && ambiente.CARTEIRA_JSON) {
+    arquivo = 'variável CARTEIRA_JSON';
+    conteudo = ambiente.CARTEIRA_JSON;
+  } else {
+    arquivo = caminho ?? (existsSync(arquivoPessoal) ? arquivoPessoal : arquivoExemplo);
+    conteudo = await readFile(arquivo, 'utf8');
+  }
+  const { ativos } = JSON.parse(conteudo);
   if (!Array.isArray(ativos) || ativos.length === 0) throw new Error(`Nenhum papel em ${arquivo}`);
   return {
     arquivo,
@@ -34,4 +43,18 @@ export async function sincronizarCarteira(banco, ativos) {
     `UPDATE ativos SET acompanhar = FALSE WHERE NOT (ticker = ANY($1::text[]))`,
     [ativos.map((a) => a.ticker)],
   );
+}
+
+// Abre o banco, aplica as migrações e deixa a lista de papéis em dia.
+export async function prepararBanco() {
+  const { abrirBanco } = await import('../banco/conexao.js');
+  const { migrar } = await import('../banco/migrar.js');
+  const banco = await abrirBanco();
+  await migrar(banco);
+  const { arquivo, ativos } = await lerCarteira();
+  await sincronizarCarteira(banco, ativos);
+  const origem = arquivo.endsWith('exemplo.json') ? 'exemplo' : arquivo.startsWith('variável') ? 'variável de ambiente' : 'carteira.json';
+  console.log(`Carteira: ${ativos.length} papéis (${origem})
+`);
+  return banco;
 }

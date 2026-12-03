@@ -50,3 +50,16 @@ test('GET /api/painel responde JSON', async () => {
   servidor.close();
   await banco.fechar();
 });
+
+test('com PAINEL_SENHA, o painel pede usuário e senha', async () => {
+  const banco = await bancoComDados();
+  const servidor = criarApp(banco, { senha: 'segredo', usuario: 'radar' }).listen(0);
+  const url = `http://localhost:${servidor.address().port}/api/painel`;
+  assert.equal((await fetch(url)).status, 401);
+  const errada = Buffer.from('radar:outra').toString('base64');
+  assert.equal((await fetch(url, { headers: { Authorization: `Basic ${errada}` } })).status, 401);
+  const certa = Buffer.from('radar:segredo').toString('base64');
+  assert.equal((await fetch(url, { headers: { Authorization: `Basic ${certa}` } })).status, 200);
+  servidor.close();
+  await banco.fechar();
+});
