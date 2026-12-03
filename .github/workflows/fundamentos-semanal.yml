@@ -1,0 +1,38 @@
+name: Fundamentos semanais
+
+# Os balanços saem a cada trimestre; uma leitura por semana basta.
+# Domingo, 9h de Brasília (12h UTC).
+on:
+  schedule:
+    - cron: '0 12 * * 0'
+  workflow_dispatch:
+
+jobs:
+  fundamentos:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CARTEIRA_JSON: ${{ secrets.CARTEIRA_JSON }}
+    steps:
+      - name: Conferir configuração
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Segredo DATABASE_URL não configurado; nada a fazer."
+            echo "pronto=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.pronto == 'sim'
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.pronto == 'sim'
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --workspace server
+        if: steps.config.outputs.pronto == 'sim'
+      - run: npm run fundamentos
+        if: steps.config.outputs.pronto == 'sim'
+      - run: npm run calcular
+        if: steps.config.outputs.pronto == 'sim'

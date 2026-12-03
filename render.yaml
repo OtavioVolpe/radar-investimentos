@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: radar-investimentos
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /saude
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: PAINEL_SENHA
+        sync: false

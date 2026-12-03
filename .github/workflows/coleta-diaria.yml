@@ -1,0 +1,35 @@
+name: Coleta diária
+
+# Depois do fechamento da B3: 19h de Brasília (22h UTC), de segunda a sexta.
+on:
+  schedule:
+    - cron: '0 22 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CARTEIRA_JSON: ${{ secrets.CARTEIRA_JSON }}
+    steps:
+      - name: Conferir configuração
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Segredo DATABASE_URL não configurado; nada a fazer."
+            echo "pronto=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.pronto == 'sim'
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.pronto == 'sim'
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --workspace server
+        if: steps.config.outputs.pronto == 'sim'
+      - run: npm run coletar
+        if: steps.config.outputs.pronto == 'sim'
