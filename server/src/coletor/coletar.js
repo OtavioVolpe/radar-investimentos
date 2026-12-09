@@ -5,26 +5,54 @@ import { buscarHistorico } from '../fontes/yahoo.js';
 import { prepararBanco } from '../carteira/sincronizar.js';
 import { calcularTetos, imprimirTetos } from '../calculo/calcular.js';
 
+// Grava em lotes: uma ida ao banco por bloco de linhas, e não uma por linha.
+const TAMANHO_LOTE = 500;
+
+function emLotes(lista) {
+  const lotes = [];
+  for (let i = 0; i < lista.length; i += TAMANHO_LOTE) lotes.push(lista.slice(i, i + TAMANHO_LOTE));
+  return lotes;
+}
+
+// Monta "($1, $2, ...), ($8, $9, ...)" e a lista de parâmetros correspondente.
+function montarValores(linhas) {
+  const parametros = [];
+  const grupos = linhas.map((linha) => {
+    const marcadores = linha.map((valor) => {
+      parametros.push(valor);
+      return `$${parametros.length}`;
+    });
+    return `(${marcadores.join(', ')})`;
+  });
+  return { valores: grupos.join(', '), parametros };
+}
+
 async function gravarPrecos(banco, ativoId, precos) {
-  for (const p of precos) {
+  for (const lote of emLotes(precos)) {
+    const { valores, parametros } = montarValores(
+      lote.map((p) => [ativoId, p.data, p.abertura, p.maxima, p.minima, p.fechamento, p.volume]),
+    );
     await banco.consulta(
       `INSERT INTO precos_diarios (ativo_id, data, abertura, maxima, minima, fechamento, volume)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       VALUES ${valores}
        ON CONFLICT (ativo_id, data) DO UPDATE SET
          abertura = EXCLUDED.abertura, maxima = EXCLUDED.maxima, minima = EXCLUDED.minima,
          fechamento = EXCLUDED.fechamento, volume = EXCLUDED.volume`,
-      [ativoId, p.data, p.abertura, p.maxima, p.minima, p.fechamento, p.volume],
+      parametros,
     );
   }
 }
 
 async function gravarProventos(banco, ativoId, proventos, fonte) {
+  // Um único INSERT não aceita duas linhas iguais no ON CONFLICT, então tira as repetidas antes.
+  const unicos = [...new Map(proventos.map((p) => [`${p.dataCom}|${p.valor}`, p])).values()];
   let novos = 0;
-  for (const p of proventos) {
+  for (const lote of emLotes(unicos)) {
+    const { valores, parametros } = montarValores(lote.map((p) => [ativoId, p.dataCom, p.valor, fonte]));
     const linhas = await banco.consulta(
-      `INSERT INTO proventos (ativo_id, data_com, valor, fonte) VALUES ($1, $2, $3, $4)
+      `INSERT INTO proventos (ativo_id, data_com, valor, fonte) VALUES ${valores}
        ON CONFLICT (ativo_id, data_com, valor) DO NOTHING RETURNING id`,
-      [ativoId, p.dataCom, p.valor, fonte],
+      parametros,
     );
     novos += linhas.length;
   }

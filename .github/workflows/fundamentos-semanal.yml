@@ -10,6 +10,7 @@ on:
 jobs:
   fundamentos:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       CARTEIRA_JSON: ${{ secrets.CARTEIRA_JSON }}

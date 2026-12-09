@@ -16,7 +16,7 @@ async function baixarComCache(url, log) {
   const arquivo = path.join(pastaCache, path.basename(url));
   const info = await stat(arquivo).catch(() => null);
   const cabecalhos = info ? { 'If-Modified-Since': info.mtime.toUTCString() } : {};
-  const resp = await fetch(url, { headers: cabecalhos });
+  const resp = await fetch(url, { headers: cabecalhos, signal: AbortSignal.timeout(120_000) });
   if (resp.status === 304) return readFile(arquivo);
   if (resp.status === 404) return null; // ano ainda sem documentos
   if (!resp.ok) throw new Error(`CVM respondeu ${resp.status} para ${url}`);
