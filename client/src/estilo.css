@@ -89,3 +89,26 @@ button { font: inherit; cursor: pointer; }
   .kpi strong { font-size: 22px; }
   .kpi span { font-size: 12px; }
 }
+
+/* Preço de compra no cartão */
+.compra { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px; background: var(--neutro-fundo); }
+.compra span { font-size: 12px; color: var(--suave); }
+.compra strong { font-size: 15px; }
+.compra small { grid-column: 1 / -1; font-size: 12px; color: var(--suave); }
+.compra.dentro { background: var(--bom-fundo); }
+.compra.dentro strong, .compra.dentro small { color: var(--bom); }
+.regua-titulo em { font-style: normal; font-size: 12px; }
+.regua-valores { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--suave); }
+.regua-valores strong { color: var(--tinta); font-weight: 600; }
+
+/* Explicação dos métodos */
+.explicacao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; margin-bottom: 14px; }
+.explicacao summary { padding: 11px 14px; font-size: 14px; font-weight: 600; color: var(--marca); cursor: pointer; }
+.explicacao[open] summary { border-bottom: 1px solid var(--linha); }
+.explicacao-grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 20px; padding: 4px 14px 12px; }
+.explicacao h4 { margin: 10px 0 4px; font-size: 14px; }
+.explicacao p { margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: #3d4654; }
+.explicacao ul { margin: 0; padding: 0; list-style: none; font-size: 13px; color: #3d4654; }
+.explicacao li { margin-bottom: 6px; }
+.explicacao li .selo { margin-right: 6px; }
+@media (max-width: 600px) { .explicacao-grade { grid-template-columns: 1fr; } }

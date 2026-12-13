@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Cartao from './componentes/Cartao.jsx';
 import Tabela from './componentes/Tabela.jsx';
+import Explicacao from './componentes/Explicacao.jsx';
 import { dataCurta, porcentagem } from './formatar.js';
 
 export default function App() {
@@ -46,6 +47,8 @@ export default function App() {
         <div className="kpi divergem"><strong>{contar('divergem', 'perto_do_teto')}</strong><span>Divergem ou perto</span></div>
         <div className="kpi acima_do_teto"><strong>{contar('acima_do_teto')}</strong><span>Acima nos dois</span></div>
       </section>
+
+      <Explicacao parametros={painel.parametros} />
 
       <nav className="controles">
         <div className="filtros">

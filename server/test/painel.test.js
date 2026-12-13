@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { abrirBanco } from '../src/banco/conexao.js';
 import { migrar } from '../src/banco/migrar.js';
 import { sincronizarCarteira } from '../src/carteira/sincronizar.js';
-import { montarPainel, sinalGeral } from '../src/api/painel.js';
+import { montarPainel, precoDeCompra, precoDeCompraGeral, sinalGeral } from '../src/api/painel.js';
 import { criarApp } from '../src/api/servidor.js';
 
 test('sinal geral: concorda quando os dois métodos concordam', () => {
@@ -37,6 +37,21 @@ test('painel junta Bazin e Graham por papel', async () => {
   assert.deepEqual(painel.papeis.map((p) => [p.ticker, p.sinal]), [['AAAA3', 'bom_preco'], ['BBBB4', 'divergem']]);
   assert.equal(painel.papeis[0].graham.teto, 30);
   assert.equal(painel.parametros.dyAlvo, 0.06);
+  await banco.fechar();
+});
+
+test('preço de compra = teto menos a margem de segurança; no papel vale o menor', async () => {
+  assert.equal(precoDeCompra(20, 0.1), 18);
+  assert.equal(precoDeCompra(null, 0.1), null);
+  assert.equal(precoDeCompraGeral({ precoCompra: 18 }, { precoCompra: 27 }), 18);
+  assert.equal(precoDeCompraGeral({ precoCompra: null }, { precoCompra: 27 }), 27);
+  assert.equal(precoDeCompraGeral(undefined, { precoCompra: null }), null);
+
+  const banco = await bancoComDados();
+  const [aaaa] = (await montarPainel(banco)).papeis;
+  assert.equal(aaaa.bazin.precoCompra, 18);
+  assert.equal(aaaa.graham.precoCompra, 27);
+  assert.equal(aaaa.precoCompra, 18);
   await banco.fechar();
 });
 
